@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 A reusable multiline code editor for Rust applications built with Slint. It provides WGSL/JSON highlighting, selection, document undo/redo, clipboard operations, line numbers, and find/replace navigation. The component combines public Slint elements with a cosmic-text editing surface; it does not require a Slint fork, a WebView, or OpenQuartz business code.
 
-This package is being developed in this repository before extraction into a separate repository. It is not published to crates.io (`publish = false`); its API may change. It pins Slint and `slint-build` to **1.18.1**, uses cosmic-text **0.18.2**, and declares Rust **1.92** as its minimum version. Runtime acceptance so far is on macOS; see [Current limitations](#current-limitations).
+The 0.1 API may change. Use Slint and slint-build 1.18.1 together. See [release instructions](RELEASING.md).
 
 This guide follows the example, properties, callbacks, and functions structure of Slint's [TextEdit reference](https://docs.slint.dev/latest/docs/slint/reference/std-widgets/views/textedit/). `CodeEditor` is a project component, not a widget exported by `std-widgets.slint`; only the APIs listed here are available.
 
@@ -33,11 +33,11 @@ The UI requires the Rust bridge installation below. Importing the `.slint` file 
 
 ## Quick start
 
-From the OpenQuartz repository root:
+From this repository root:
 
 ```sh
-npm run dev:editor
-npm run test:editor
+cargo run --locked --example editor
+cargo test --locked
 ```
 
 The independent demo contains two editors for WGSL and JSON. Its controls switch the WGSL editor to plain text, select a light/dark palette, enable read-only mode, and demonstrate a host-supplied JSON highlight provider. The toolbar labels are currently English in both documentation languages.
@@ -45,15 +45,15 @@ The independent demo contains two editors for WGSL and JSON. Its controls switch
 Equivalent Cargo commands, also from the repository root:
 
 ```sh
-cargo run --manifest-path crates/slint_code_editor/Cargo.toml --locked --example editor
-cargo test --manifest-path crates/slint_code_editor/Cargo.toml --locked
+cargo run --locked --example editor
+cargo test --locked
 ```
 
 See the runnable [Rust entry point](examples/editor.rs) and [demo UI](ui/demo.slint).
 
 ## Integrate into a Rust application
 
-The following paths assume a consuming application at `apps/editor_example/` alongside `crates/slint_code_editor/` in this repository. Create the four files below; put the [Example](#example) UI in `apps/editor_example/ui/app.slint`.
+Use the example UI as `ui/app.slint` in your application.
 
 ### Cargo.toml
 
@@ -68,7 +68,7 @@ publish = false
 
 [dependencies]
 slint = "=1.18.1"
-slint_code_editor = { path = "../../crates/slint_code_editor" }
+slint_code_editor = "0.1.0"
 
 [build-dependencies]
 slint-build = "=1.18.1"
@@ -81,7 +81,8 @@ The empty `[workspace]` makes this example independent of the repository's root 
 ```rust
 fn main() {
     let config = slint_build::CompilerConfiguration::new()
-        .with_include_paths(vec!["../../crates/slint_code_editor/ui".into()]);
+        .with_include_paths(vec![std::env::var_os("DEP_SLINT_CODE_EDITOR_UI_DIR")
+            .expect("Slint code editor UI directory").into()]);
     slint_build::compile_with_config("ui/app.slint", config)
         .expect("Cannot compile editor UI");
 }
@@ -107,7 +108,7 @@ fn main() -> Result<(), slint::PlatformError> {
 Run from the repository root:
 
 ```sh
-cargo run --manifest-path apps/editor_example/Cargo.toml
+cargo run
 ```
 
 Call `install_editor!` **once per window**, after creating the window and before running it. Export `CodeEditorBridge` from the root `.slint` compilation unit so that the generated Rust bridge type exists. The macro registers callbacks and creates a window-local `Rc<RefCell<Runtime>>`, which it also returns for advanced integrations. You do not need to keep the return value for ordinary use.
@@ -264,15 +265,15 @@ Do not infer that `TextEdit` properties such as `font-family`, `wrap`, `has-focu
 From the repository root:
 
 ```sh
-cargo fmt --manifest-path crates/slint_code_editor/Cargo.toml -- --check
-cargo test --manifest-path crates/slint_code_editor/Cargo.toml --locked
-cargo build --manifest-path crates/slint_code_editor/Cargo.toml --locked --example editor
+cargo fmt -- --check
+cargo test --locked
+cargo build --locked --example editor
 ```
 
 For optional Slint MCP inspection:
 
 ```sh
-SLINT_MCP_PORT=19472 cargo run --manifest-path crates/slint_code_editor/Cargo.toml --locked --features ui-automation --example editor
+SLINT_MCP_PORT=19472 cargo run --locked --features ui-automation --example editor
 ```
 
 The `ui-automation` feature enables Slint's MCP server. The environment-variable syntax above is for POSIX shells; in PowerShell, set `$env:SLINT_MCP_PORT = "19472"` before the Cargo command. MCP text/key events do not prove system IME or screen-reader behavior. `SLINT_NO_MUDA=1` can exercise Slint-rendered context menus during verification; it is not required for normal use.

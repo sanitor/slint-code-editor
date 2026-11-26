@@ -4,9 +4,11 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.92"
 license = "MIT"
-publish = false
+publish = ["crates-io"]
+repository = "https://github.com/sanitor/slint-code-editor"
 links = "slint_code_editor"
 readme = "README.md"
+description = "Reusable multiline code editor for Rust applications built with Slint"
 
 [workspace]
 

@@ -36,8 +36,8 @@ export component EditorWindow inherits Window {
 在 OpenQuartz 仓库根目录运行：
 
 ```sh
-npm run dev:editor
-npm run test:editor
+cargo run --locked --example editor
+cargo test --locked
 ```
 
 独立示例包含 WGSL 和 JSON 两个编辑器。顶部控件可以把 WGSL 编辑器切换为纯文本、切换明暗配色、开启只读模式，并演示宿主提供的 JSON 高亮适配器。当前工具条文字为英文，文档语言不会改变界面语言。
@@ -45,8 +45,8 @@ npm run test:editor
 等价的 Cargo 命令，同样从仓库根目录执行：
 
 ```sh
-cargo run --manifest-path crates/slint_code_editor/Cargo.toml --locked --example editor
-cargo test --manifest-path crates/slint_code_editor/Cargo.toml --locked
+cargo run --locked --example editor
+cargo test --locked
 ```
 
 可运行代码见 [Rust 入口](examples/editor.rs)和[示例 UI](ui/demo.slint)。
@@ -68,7 +68,7 @@ publish = false
 
 [dependencies]
 slint = "=1.18.1"
-slint_code_editor = { path = "../../crates/slint_code_editor" }
+slint_code_editor = "0.1.0"
 
 [build-dependencies]
 slint-build = "=1.18.1"
@@ -81,7 +81,8 @@ slint-build = "=1.18.1"
 ```rust
 fn main() {
     let config = slint_build::CompilerConfiguration::new()
-        .with_include_paths(vec!["../../crates/slint_code_editor/ui".into()]);
+        .with_include_paths(vec![std::env::var_os("DEP_SLINT_CODE_EDITOR_UI_DIR")
+            .expect("Slint code editor UI directory").into()]);
     slint_build::compile_with_config("ui/app.slint", config)
         .expect("Cannot compile editor UI");
 }
@@ -107,7 +108,7 @@ fn main() -> Result<(), slint::PlatformError> {
 从仓库根目录运行：
 
 ```sh
-cargo run --manifest-path apps/editor_example/Cargo.toml
+cargo run
 ```
 
 在窗口创建后、运行前，**每个窗口调用一次** `install_editor!`。根 `.slint` 编译单元需要导出 `CodeEditorBridge`，以生成对应 Rust 桥接类型。宏注册回调并创建窗口私有的 `Rc<RefCell<Runtime>>`，同时将它作为返回值提供给高级接入代码；普通用法无需保存返回值。
@@ -264,15 +265,15 @@ CodeEditor {
 从仓库根目录运行：
 
 ```sh
-cargo fmt --manifest-path crates/slint_code_editor/Cargo.toml -- --check
-cargo test --manifest-path crates/slint_code_editor/Cargo.toml --locked
-cargo build --manifest-path crates/slint_code_editor/Cargo.toml --locked --example editor
+cargo fmt -- --check
+cargo test --locked
+cargo build --locked --example editor
 ```
 
 可选的 Slint MCP 检查：
 
 ```sh
-SLINT_MCP_PORT=19472 cargo run --manifest-path crates/slint_code_editor/Cargo.toml --locked --features ui-automation --example editor
+SLINT_MCP_PORT=19472 cargo run --locked --features ui-automation --example editor
 ```
 
 `ui-automation` feature 启用 Slint 的 MCP 服务。上面的环境变量写法适用于 POSIX shell；PowerShell 中先设置 `$env:SLINT_MCP_PORT = "19472"`，再执行 Cargo 命令。MCP 文本/按键事件不能证明系统输入法或读屏器行为。验证时可使用 `SLINT_NO_MUDA=1` 检查 Slint 绘制的右键菜单；正常使用不需要设置。
