@@ -74,7 +74,7 @@ slint_code_editor = "0.1.0"
 slint-build = "=1.18.1"
 ```
 
-The empty `[workspace]` makes this example independent of the repository's root workspace. If your application already belongs to a workspace, use its existing workspace configuration instead. Adjust the dependency and include paths when using a different directory layout; a normal Cargo workspace can consume the component through a path dependency too.
+Omit the empty workspace declaration if the application already belongs to a workspace.
 
 ### build.rs
 
@@ -278,7 +278,7 @@ SLINT_MCP_PORT=19472 cargo run --locked --features ui-automation --example edito
 
 The `ui-automation` feature enables Slint's MCP server. The environment-variable syntax above is for POSIX shells; in PowerShell, set `$env:SLINT_MCP_PORT = "19472"` before the Cargo command. MCP text/key events do not prove system IME or screen-reader behavior. `SLINT_NO_MUDA=1` can exercise Slint-rendered context menus during verification; it is not required for normal use.
 
-OpenQuartz-specific acceptance reports and architectural research live outside the package in the [implementation record](../../docs/WGSL_SYNTAX_HIGHLIGHT_RESEARCH.md#11-本仓组件实现与验证). This guide is the package's own usage reference and should move with it when the package is extracted.
+OpenQuartz-specific acceptance reports and architectural research live outside the package in the [implementation record](https://github.com/sanitor/open_quartz/blob/master/docs/WGSL_SYNTAX_HIGHLIGHT_RESEARCH.md#11-本仓组件实现与验证).
 
 ## License
 

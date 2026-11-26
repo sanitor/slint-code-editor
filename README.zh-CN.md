@@ -4,7 +4,7 @@
 
 供 Rust/Slint 应用复用的多行代码编辑器，提供 WGSL/JSON 高亮、选区、文档撤销/重做、剪贴板、行号和查找/替换导航。组件使用 Slint 公开元素组合 UI，由 cosmic-text 提供编辑与排版；不依赖 Slint fork、WebView 或 OpenQuartz 业务代码。
 
-本包先在当前仓库开发，之后再迁移独立仓库。目前未发布到 crates.io（`publish = false`），API 仍可能调整。Slint 与 `slint-build` 固定为 **1.18.1**，cosmic-text 固定为 **0.18.2**，声明的最低 Rust 版本为 **1.92**。目前的运行验收平台是 macOS；详见[当前限制](#当前限制)。
+0.1 版 API 可能变动。Slint 与 slint-build 同用 1.18.1，最低 Rust 版本为 1.92。参见[发布步骤](RELEASING.md)。
 
 本文参照 Slint [TextEdit 参考文档](https://docs.slint.dev/latest/docs/slint/reference/std-widgets/views/textedit/)的示例、属性、回调和函数结构编写。`CodeEditor` 是本项目组件，并非 `std-widgets.slint` 导出的标准控件；可用接口以本文列出的内容为准。
 
@@ -53,7 +53,7 @@ cargo test --locked
 
 ## 接入 Rust 应用
 
-以下路径假定消费者应用位于本仓的 `apps/editor_example/`，组件位于 `crates/slint_code_editor/`。创建下述四个文件；其中 `apps/editor_example/ui/app.slint` 使用上方[示例](#示例)的内容。
+将上方示例放在消费应用的 `ui/app.slint`。Cargo 会从注册表取得 Rust 组件及 Slint 源码。
 
 ### Cargo.toml
 
@@ -74,7 +74,7 @@ slint_code_editor = "0.1.0"
 slint-build = "=1.18.1"
 ```
 
-空的 `[workspace]` 让此示例独立于本仓根 workspace。若应用已经属于某个 workspace，沿用其已有配置即可。目录位置不同时，需要调整 dependency 和 include paths；普通 Cargo workspace 同样可以通过 path dependency 消费此组件。
+应用已经属于某个 workspace 时可以省略空的 workspace 声明。
 
 ### build.rs
 
@@ -278,7 +278,7 @@ SLINT_MCP_PORT=19472 cargo run --locked --features ui-automation --example edito
 
 `ui-automation` feature 启用 Slint 的 MCP 服务。上面的环境变量写法适用于 POSIX shell；PowerShell 中先设置 `$env:SLINT_MCP_PORT = "19472"`，再执行 Cargo 命令。MCP 文本/按键事件不能证明系统输入法或读屏器行为。验证时可使用 `SLINT_NO_MUDA=1` 检查 Slint 绘制的右键菜单；正常使用不需要设置。
 
-OpenQuartz 专属验收报告和架构研究位于包外的[实现记录](../../docs/WGSL_SYNTAX_HIGHLIGHT_RESEARCH.md#11-本仓组件实现与验证)。本文是组件自己的使用参考，拆包时应随组件一起迁移。
+OpenQuartz 专属验收报告和架构研究位于包外的[实现记录](https://github.com/sanitor/open_quartz/blob/master/docs/WGSL_SYNTAX_HIGHLIGHT_RESEARCH.md#11-本仓组件实现与验证)。
 
 ## 许可
 
